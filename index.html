@@ -1,3 +1,12 @@
+None selected
+
+Skip to content
+Using Gmail with screen readers
+Conversations
+7% of 400 GB used
+Terms · Privacy · Program Policies
+Last account activity: 0 minutes ago
+Details
 <!doctype html>
 <html lang="en">
 <head>
@@ -246,6 +255,9 @@ button{font:inherit}
 @media(max-width:850px) and (min-width:541px){.hero h1{font-size:clamp(45px,6.8vw,65px)}.hero-top,.hero-bottom{font-size:9px;letter-spacing:.1em}.hero-meta{max-width:45%}.hero-theme-line{font-size:15px}.hero #heroCanvas{left:54%;width:44%;top:16%;height:62%}}
 @media(max-width:540px){.hero{min-height:940px;height:auto;padding-top:24px}.hero-stage{inset:0;mask-image:none}.hero-stage::after{background:linear-gradient(0deg,#080807 0%,rgba(8,8,7,.85) 43%,rgba(8,8,7,.2) 82%,rgba(8,8,7,.65))}.hero #heroCanvas{left:4%;top:68px;width:92%;height:340px}.hero-main{max-width:100%;margin-top:360px;padding:24px 0 32px}.hero h1{font-size:clamp(48px,13vw,70px)}.hero-bottom{margin-top:auto}.hero-top{font-size:10px}}
 .map-credit{color:var(--mute);font-size:10px;line-height:1.5;margin:22px 0 0}.map-credit a{text-decoration:underline;text-underline-offset:3px}
+/* Loader backdrop uses the same multilingual X as the hero, not a plain character. */
+.loader-x#loaderGlyphX{width:min(82vw,750px);height:min(85svh,750px);opacity:.16;color:transparent}
+@media(max-width:540px){.loader-x#loaderGlyphX{width:96vw;height:68svh;opacity:.18}}
 </style>
 </head>
 <body>
@@ -254,7 +266,7 @@ button{font:inherit}
 <div class="preloader" aria-hidden="true">
   <div class="loader-top"><div class="mark"><span>TED</span><span>x</span>VSSUT</div><span class="edition-label">TEDxVSSUT 2026</span></div>
   <div class="loader-center">
-    <div class="loader-x">X</div>
+    <canvas class="loader-x" id="loaderGlyphX" aria-hidden="true"></canvas>
     <div class="loader-stage loader-edition"><small>TEDxVSSUT presents</small><strong>Sixth<br>Edition</strong></div>
     <div class="loader-stage loader-spark"><small>The spark</small><strong><span>Many voices.</span><span>One language.</span></strong></div>
     <div class="loader-stage loader-theme"><small>The theme</small><strong><span>Dialects of</span><span>Discovery.</span></strong></div>
@@ -534,11 +546,20 @@ function draw(t,ambient=0,ambientSeconds=0){
 let lastFrame=-Infinity;
 function tick(ms){if(ms-lastFrame<1000/24){if(!document.hidden)requestAnimationFrame(tick);return}lastFrame=ms;if(start===null)start=ms;let elapsed=(ms-start)/1000;let intro=Math.min(elapsed*SPEED,END_INTRO);let ambient=Math.max(0,elapsed-END_INTRO/SPEED);draw(intro,ambient>0?1:0,ambient);if(!document.hidden)requestAnimationFrame(tick)}
 let heroStarted=false,waitingForLoader=false;
+function drawLoaderGlyphX(){
+ const backdrop=document.getElementById('loaderGlyphX');if(!backdrop)return;
+ // Reuse the exact settled hero particle geometry, scripts and characters.
+ if(!letters.length)build();const c=backdrop.getContext('2d'),w=backdrop.clientWidth,h=backdrop.clientHeight,dpr=Math.min(devicePixelRatio||1,1.5);
+ backdrop.width=Math.ceil(w*dpr);backdrop.height=Math.ceil(h*dpr);c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';c.globalAlpha=.16;
+ const fit=Math.min(w/(S*1.03),h/(S*1.12));
+ letters.forEach(p=>{c.fillStyle=p.color;c.font=`700 ${Math.round(p.size*fit)}px "${p.font}",sans-serif`;c.fillText(p.ch,w/2+(p.tx-CX)*fit,h/2+(p.ty-CY)*fit)});
+}
+drawLoaderGlyphX();document.fonts.ready.then(drawLoaderGlyphX);
 function begin(){
  if(heroStarted)return;
  const overlay=document.querySelector('.preloader');
  if(overlay && !reduced){if(!waitingForLoader){waitingForLoader=true;overlay.addEventListener('animationend',e=>{if(e.animationName==='loader-exit'){overlay.remove();begin()}});setTimeout(()=>{document.querySelector('.preloader')?.remove();begin()},5600)}return}
- heroStarted=true;build();if(reduced)draw(END_INTRO);else if(FIXED!==null)draw(FIXED);else requestAnimationFrame(tick)}
+ heroStarted=true;if(!letters.length)build();if(reduced)draw(END_INTRO);else if(FIXED!==null)draw(FIXED);else requestAnimationFrame(tick)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!reduced&&FIXED===null)requestAnimationFrame(tick)});
 let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{build();if(reduced||FIXED!==null)draw(reduced?END_INTRO:FIXED)},160)});
 Promise.race([Promise.all([
@@ -548,3 +569,5 @@ Promise.race([Promise.all([
 </script>
 </body>
 </html>
+index.html
+Displaying index.html.
